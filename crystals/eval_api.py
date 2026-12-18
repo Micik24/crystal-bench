@@ -50,7 +50,7 @@ DEFAULT_PRICING: dict[str, tuple[float, float, float, float]] = {
     "claude-opus-5-5": (4.0, 20.0, 5.0, 0.4),
     "claude-sonnet-5-5": (3.0, 15.0, 3.75, 0.3),
     "gemini-4-neon": (3.0, 15.0, 3.0, 0.3),
-    "gpt-6-3-astra": (8.0, 40.0, 8.0, 0.8),
+    "gpt-6.3-astra": (8.0, 40.0, 8.0, 0.8),
 }
 
 
@@ -173,7 +173,10 @@ def _strip_gemini_unsupported(schema: Any) -> Any:
     return out
 
 
-def tools_for_anthropic() -> list[dict[str, Any]]:
+def tools_for_anthropic(cache_ttl: str | None = None) -> list[dict[str, Any]]:
+    cc: dict[str, Any] = {"type": "ephemeral"}
+    if cache_ttl:
+        cc["ttl"] = cache_ttl
     tools = [
         {
             "name": t["name"],
@@ -182,7 +185,7 @@ def tools_for_anthropic() -> list[dict[str, Any]]:
         }
         for t in MCP.TOOLS
     ]
-    tools[-1]["cache_control"] = {"type": "ephemeral"}
+    tools[-1]["cache_control"] = cc
     return tools
 
 
@@ -475,9 +478,11 @@ class ProviderAdapter:
 class AnthropicAdapter(ProviderAdapter):
     name = "anthropic"
 
-    def __init__(self, model: str, effort: str, api_key: str, base_url: str | None = None) -> None:
+    def __init__(self, model: str, effort: str, api_key: str, base_url: str | None = None, cache_ttl: str | None = None) -> None:
         super().__init__(model, effort, api_key, base_url or "https://api.anthropic.com")
-        self._tools = tools_for_anthropic()
+        self.cache_ttl = cache_ttl
+        self._cc: dict[str, Any] = {"type": "ephemeral", **({"ttl": cache_ttl} if cache_ttl else {})}
+        self._tools = tools_for_anthropic(cache_ttl)
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -503,7 +508,7 @@ class AnthropicAdapter(ProviderAdapter):
                 for j, blk in enumerate(content):
                     b = {k: v for k, v in blk.items() if k != "cache_control"}
                     if i == last_user_idx and j == len(content) - 1:
-                        b["cache_control"] = {"type": "ephemeral"}
+                        b["cache_control"] = dict(self._cc)
                     new_blocks.append(b)
                 cleaned.append({"role": msg["role"], "content": new_blocks})
             else:
@@ -518,7 +523,7 @@ class AnthropicAdapter(ProviderAdapter):
                 {
                     "type": "text",
                     "text": system_prompt,
-                    "cache_control": {"type": "ephemeral"},
+                    "cache_control": dict(self._cc),
                 }
             ],
             "tools": self._tools,
@@ -641,12 +646,16 @@ class OpenAIAdapter(ProviderAdapter):
         return [{"role": "user", "content": task_prompt}]
 
     def build_request(self, system_prompt: str, history: list[dict[str, Any]], max_turn_tokens: int) -> dict[str, Any]:
+        # Place static system prompt in input[0] as role="developer" (NOT top-level `instructions`)
+        # + stable prompt_cache_key so OpenAI Responses API caches the full 27k-token crystal table!
+        cache_key = "matterbench-" + hashlib.sha256(system_prompt.encode("utf-8")).hexdigest()[:12]
+        full_input = [{"role": "developer", "content": system_prompt}] + list(history)
         body: dict[str, Any] = {
             "model": self.model,
-            "instructions": system_prompt,
-            "input": history,
+            "input": full_input,
             "tools": self._tools,
             "store": False,
+            "prompt_cache_key": cache_key,
             "max_output_tokens": max(1024, int(max_turn_tokens)),
             "parallel_tool_calls": True,
         }
@@ -963,12 +972,13 @@ class GoogleAdapter(ProviderAdapter):
         history.append({"role": "user", "parts": [{"text": text}]})
 
 
-def make_adapter(provider: str, model: str, effort: str, env: dict[str, str], base_url: str | None) -> ProviderAdapter:
+def make_adapter(provider: str, model: str, effort: str, env: dict[str, str], base_url: str | None, batch: bool = False) -> ProviderAdapter:
     if provider == "anthropic":
         key = env.get("ANTHROPIC_API_KEY") or ""
         if not key:
             raise SystemExit("Missing ANTHROPIC_API_KEY")
-        return AnthropicAdapter(model, effort, key, base_url)
+        # Use 1-hour cache TTL in Batch mode (rounds often exceed 5 min) so prefix & history stay cached!
+        return AnthropicAdapter(model, effort, key, base_url, cache_ttl="1h" if batch else None)
     if provider == "openai":
         key = env.get("OPENAI_API_KEY") or ""
         if not key:
@@ -993,9 +1003,11 @@ def estimate_cost_usd(
 ) -> float | None:
     p = DEFAULT_PRICING.get(model_short)
     if price_in is not None and price_out is not None:
-        pin, pout, pcw, pcr = price_in, price_out, price_in * 1.25, price_in * 0.1
+        pin, pout, pcw, pcr = price_in, price_out, price_in * (2.0 if batch else 1.25), price_in * 0.1
     elif p is not None:
         pin, pout, pcw, pcr = p
+        if batch and model_short.startswith("claude"):
+            pcw = pin * 2.0  # Anthropic 1h cache TTL write multiplier
     else:
         return None
     mult = 0.5 if batch else 1.0
@@ -1473,7 +1485,7 @@ def main() -> int:
         print("Sample request top-level keys:", list(sample_req.keys()))
         return 0
 
-    adapter = make_adapter(provider, model_short, args.effort, env, args.base_url)
+    adapter = make_adapter(provider, model_short, args.effort, env, args.base_url, batch=args.batch)
     job_dir.mkdir(parents=True, exist_ok=True)
     (job_dir / "config.json").write_text(
         json.dumps(
