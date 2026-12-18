@@ -1,0 +1,255 @@
+{
+ "compounds planned / with own equilibrium / in the pool": [
+  414,
+  413,
+  413
+ ],
+ "why some have no equilibrium": {
+  "stopped by hand: QE kept oscillating between two states at the first size (190 iterations, two mixing settings)": 1
+ },
+ "entries planned / converged / twins removed / final": [
+  1239,
+  1236,
+  26,
+  1210
+ ],
+ "entries per compound": {
+  "1": 2,
+  "2": 25,
+  "3": 386
+ },
+ "source of the entries": {
+  "first pool": 158,
+  "new": 863,
+  "size search": 189
+ },
+ "QE runs on this machine / converged / timeouts": [
+  1784,
+  1761,
+  19
+ ],
+ "core-hours (process time, two threads per core)": 329.2,
+ "versions in the pool": {
+  "original": 246,
+  "neighbour swap": 230,
+  "rearranged": 238,
+  "neighbour swap + rearranged": 130,
+  "same-column swap": 231,
+  "same-column swap + rearranged": 135
+ },
+ "structures in the pool": {
+  "rocksalt": 373,
+  "zincblende": 216,
+  "halfheusler": 175,
+  "perovskite": 172,
+  "cscl": 155,
+  "fluorite": 119
+ },
+ "energy-pressure check: neighbouring pairs / within 0.5 GPa / within 1.5 GPa or 5 % / off by more than 3 GPa": [
+  2216,
+  1954,
+  2171,
+  26
+ ],
+ "energy-pressure difference in GPa: median / 90th / 99th percentile": [
+  0.145,
+  0.56,
+  3.527
+ ],
+ "pairs off by more than 3 GPa: compounds / with a change of the moment > 0.05": [
+  18,
+  13
+ ],
+ "pool entries next to such a jump (never used as an answer)": 20,
+ "a_eq refitted with all points, change in %: median / 99th percentile / max": [
+  0.011,
+  0.195,
+  0.394
+ ],
+ "v1 by version": {
+  "original": {
+   "entries": 246,
+   "pressure_10_50_90": [
+    -13.73,
+    0.18,
+    22.25
+   ],
+   "max_abs_pressure": 50.5,
+   "centre_offset_percent_10_50_90": [
+    -1.36,
+    0.03,
+    1.27
+   ]
+  },
+  "same-column swap": {
+   "entries": 231,
+   "pressure_10_50_90": [
+    -13.44,
+    -0.18,
+    19.6
+   ],
+   "max_abs_pressure": 61.0,
+   "centre_offset_percent_10_50_90": [
+    -1.59,
+    0.25,
+    1.35
+   ]
+  },
+  "neighbour swap": {
+   "entries": 230,
+   "pressure_10_50_90": [
+    -11.34,
+    -0.35,
+    15.19
+   ],
+   "max_abs_pressure": 59.8,
+   "centre_offset_percent_10_50_90": [
+    -1.53,
+    0.27,
+    1.6
+   ]
+  },
+  "rearranged": {
+   "entries": 238,
+   "pressure_10_50_90": [
+    -9.88,
+    -0.17,
+    13.66
+   ],
+   "max_abs_pressure": 42.0,
+   "centre_offset_percent_10_50_90": [
+    -1.29,
+    0.19,
+    1.64
+   ]
+  },
+  "same-column swap + rearranged": {
+   "entries": 135,
+   "pressure_10_50_90": [
+    -8.13,
+    0.08,
+    15.34
+   ],
+   "max_abs_pressure": 48.9,
+   "centre_offset_percent_10_50_90": [
+    -1.71,
+    0.06,
+    1.5
+   ]
+  },
+  "neighbour swap + rearranged": {
+   "entries": 130,
+   "pressure_10_50_90": [
+    -8.18,
+    -0.52,
+    16.03
+   ],
+   "max_abs_pressure": 52.9,
+   "centre_offset_percent_10_50_90": [
+    -1.65,
+    0.11,
+    1.54
+   ]
+  }
+ },
+ "first pool by version": {
+  "original": {
+   "entries": 249,
+   "pressure_10_50_90": [
+    -13.68,
+    -0.28,
+    20.7
+   ],
+   "max_abs_pressure": 76.5,
+   "centre_offset_percent_10_50_90": [
+    -0.88,
+    0.02,
+    0.94
+   ]
+  },
+  "same-column swap": {
+   "entries": 250,
+   "pressure_10_50_90": [
+    -14.46,
+    10.8,
+    76.05
+   ],
+   "max_abs_pressure": 525.8,
+   "centre_offset_percent_10_50_90": [
+    -11.22,
+    -3.55,
+    5.21
+   ]
+  },
+  "neighbour swap": {
+   "entries": 247,
+   "pressure_10_50_90": [
+    -17.04,
+    1.07,
+    23.77
+   ],
+   "max_abs_pressure": 75.0,
+   "centre_offset_percent_10_50_90": [
+    -4.47,
+    -0.45,
+    3.28
+   ]
+  },
+  "rearranged": {
+   "entries": 250,
+   "pressure_10_50_90": [
+    -10.35,
+    16.23,
+    79.26
+   ],
+   "max_abs_pressure": 161.0,
+   "centre_offset_percent_10_50_90": [
+    -10.09,
+    -6.36,
+    6.37
+   ]
+  }
+ },
+ "largest pressure, v1 / first pool": [
+  61.05,
+  525.82
+ ],
+ "median |pressure|, v1 / first pool": [
+  5.7,
+  11.3
+ ],
+ "v1: can one tell modified from original crystals (0.5 = no) by |centre offset| / by |pressure|": [
+  0.516,
+  0.438
+ ],
+ "first pool: can one tell modified from original crystals (0.5 = no) by |centre offset| / by |pressure|": [
+  0.907,
+  0.656
+ ],
+ "rival compounds per entry: none / 1-2 / 3-5 / 6-10 / >10": [
+  325,
+  312,
+  231,
+  150,
+  192
+ ],
+ "rival compounds per entry 10/50/90 percentile": [
+  0.0,
+  2.0,
+  14.0
+ ],
+ "rival compounds per modified entry: share with >=3": 0.51,
+ "metals / magnetic, share": [
+  0.64,
+  0.23
+ ],
+ "strain within +-5 % / smallest spacing inside a compound (%)": [
+  true,
+  1.5
+ ],
+ "first-pool entries recomputed on the new machine / largest output difference / largest energy difference (Ry)": [
+  12,
+  0.09,
+  4e-08
+ ]
+}

@@ -1,0 +1,9 @@
+services:
+  main:
+    depends_on: [qe]
+  qe:
+    build: ${CONTEXT_DIR}/qe
+    environment:
+      ANSWER: "@ANSWER@"
+      MAX_RUNS: "8"
+      SCORE_SECRET: "@SCORE_SECRET@"
