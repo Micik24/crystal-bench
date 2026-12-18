@@ -50,6 +50,8 @@ DEFAULT_PRICING: dict[str, tuple[float, float, float, float]] = {
     "claude-opus-5-5": (4.0, 20.0, 5.0, 0.2),
     "claude-sonnet-5-5": (3.0, 15.0, 3.75, 0.3),
     "gemini-4-neon": (3.0, 15.0, 3.0, 0.3),
+    "gemini-helium": (1.5, 7.5, 1.5, 0.075),
+    "gemini-4-helium": (1.5, 7.5, 1.5, 0.075),
     "gpt-6.3-astra": (8.0, 40.0, 8.0, 0.8),
 }
 
