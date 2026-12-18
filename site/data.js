@@ -1,5 +1,5 @@
 window.CRYSTAL_BENCH_DATA = {
-  "generated_at": "2026-12-18T12:47:28Z",
+  "generated_at": "2026-12-18T12:56:11Z",
   "all_complete": true,
   "pool": {
     "entries": 1210,
