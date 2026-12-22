@@ -28,3 +28,8 @@ venv/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+
+# Intermediate video render frames & social variants
+site/video/keyframes*/
+site/video/*_thumb.mp4
+site/video/*_final_slide.png
